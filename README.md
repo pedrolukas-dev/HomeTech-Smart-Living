@@ -1,96 +1,107 @@
 # HomeTech Smart Living
 
-**Automação, segurança e praticidade em um só lugar.**
+Plataforma de automação residencial inteligente desenvolvida para centralizar o monitoramento de sensores e o controle de dispositivos de uma residência.
 
-O HomeTech Smart Living é uma plataforma de automação residencial inteligente desenvolvida para centralizar o monitoramento, gerenciamento e controle de dispositivos de uma residência.
+O projeto combina uma aplicação Web desenvolvida em Angular com um circuito IoT simulado utilizando ESP32 no Wokwi. A solução permite acompanhar informações dos ambientes, controlar dispositivos, visualizar alertas e simular automações residenciais.
 
-A solução integra uma aplicação Web, uma API REST, banco de dados relacional e um circuito IoT simulado, permitindo acompanhar sensores, controlar equipamentos e monitorar diferentes ambientes residenciais.
+## Objetivo do Projeto
 
-## Sobre o Projeto
+Desenvolver uma solução de automação residencial que ofereça praticidade, segurança e eficiência energética por meio de uma interface centralizada e intuitiva.
 
-O objetivo do HomeTech é oferecer uma solução tecnológica que proporcione mais praticidade, segurança e eficiência energética por meio da automação residencial.
-
-A plataforma permite monitorar informações como temperatura, umidade, luminosidade, presença e fumaça, além de controlar dispositivos como lâmpadas, ventiladores, fechaduras eletrônicas e alarmes.
-
-O projeto foi desenvolvido com uma arquitetura preparada para integração entre o sistema Web e dispositivos físicos por meio de comunicação IoT.
+A HomeTech foi concebida como um produto comercial de automação inteligente, com foco em uma experiência profissional e possibilidade de expansão para integração com dispositivos físicos.
 
 ## Tecnologias Utilizadas
 
-### Frontend
-- Angular
+### Aplicação Web
+- Angular 21
 - TypeScript
 - HTML5
 - CSS3
-- RxJS
-
-### Backend
-- Java 21
-- Spring Boot
-- Spring Data JPA
-- Spring Web
-- Maven
-
-### Banco de Dados
-- MySQL
+- LocalStorage para persistência local
+- Bibliotecas de gráficos e ícones, conforme necessidade
 
 ### Internet das Coisas (IoT)
 - ESP32
-- C++
 - Wokwi
-- Sensores e atuadores eletrônicos
+- Linguagem C/C++
+- Sensores e atuadores simulados
 
 ### Ferramentas
 - Visual Studio Code
-- IntelliJ IDEA
-- MySQL Workbench
-- Git
-- GitHub
+- Git e GitHub
+- Node.js e npm
 
 ## Funcionalidades
 
-### Sistema Web
-- Dashboard com indicadores da residência.
-- Gerenciamento de ambientes.
-- Monitoramento de sensores.
-- Controle de iluminação e ventilação.
-- Gerenciamento de fechaduras e alarmes.
-- Sistema de alertas e notificações.
-- Histórico de eventos e comandos.
-- Gráficos de monitoramento e consumo energético.
-- Interface responsiva.
+### Dashboard
+- Visão geral da residência.
+- Temperatura e umidade dos ambientes.
+- Quantidade de dispositivos ligados e desligados.
+- Consumo energético estimado.
+- Alertas e eventos recentes.
 
-### Backend
-- API REST para comunicação com o frontend.
-- Gerenciamento de usuários.
-- Gerenciamento de ambientes.
-- Cadastro e controle de dispositivos.
-- Registro de leituras dos sensores.
-- Processamento de comandos.
-- Gerenciamento de alertas e automações.
-- Persistência de dados no MySQL.
+### Gerenciamento de Ambientes
+- Sala.
+- Cozinha.
+- Quarto.
+- Banheiro.
+- Garagem.
 
-### Circuito IoT
-- Monitoramento de temperatura e umidade.
-- Detecção de luminosidade.
+### Controle de Dispositivos
+- Iluminação inteligente.
+- Ventiladores.
+- Ar-condicionado simulado.
+- Portão eletrônico.
+- Fechaduras inteligentes.
+- Sistema de alarme.
+- Cortinas automatizadas.
+
+### Monitoramento de Sensores
+- Temperatura e umidade.
+- Luminosidade.
 - Detecção de movimento.
-- Simulação de detecção de fumaça.
+- Detecção de fumaça e gases.
+- Abertura e fechamento de portas e janelas.
+
+### Segurança
+- Monitoramento de ambientes.
+- Alertas de movimentação.
+- Detecção de fumaça.
 - Monitoramento de portas e janelas.
-- Controle de iluminação.
-- Acionamento de ventilação.
-- Controle de fechadura eletrônica.
-- Emissão de alertas sonoros.
+- Histórico de eventos.
+
+### Automações
+- Acionamento automático da iluminação por movimento.
+- Ativação de ventilação conforme temperatura.
+- Alerta automático em caso de detecção de fumaça.
+- Simulação de regras de segurança.
+- Controle automatizado dos dispositivos.
+
+### Histórico e Relatórios
+- Registro de comandos.
+- Histórico de eventos.
+- Registro de leituras dos sensores.
+- Estimativa de consumo energético.
 
 ## Arquitetura do Projeto
 
-A solução é dividida em três componentes principais:
+A solução é dividida em duas partes independentes:
 
-1. **Frontend:** responsável pela interface de interação com o usuário, visualização de dados e envio de comandos.
-2. **Backend:** responsável pelas regras de negócio, processamento de requisições e armazenamento das informações.
-3. **IoT:** responsável pela simulação de sensores e atuadores utilizando ESP32.
+**1. Aplicação Web**
 
-A comunicação entre frontend e backend será realizada por meio de uma API REST.
+Desenvolvida em Angular 21, responsável pela interface, gerenciamento dos ambientes, controle dos dispositivos, apresentação de dados simulados, alertas e histórico.
 
-A integração com o circuito IoT será demonstrada separadamente, com mensagens no Serial Monitor do Wokwi. A arquitetura será preparada para uma futura comunicação utilizando MQTT ou HTTP.
+Os dados e estados da aplicação serão gerenciados por serviços Angular, com persistência local utilizando LocalStorage.
+
+**2. Sistema IoT**
+
+Desenvolvido com ESP32 e simulado no Wokwi. Responsável pela leitura dos sensores e acionamento dos atuadores, apresentando os resultados no Serial Monitor.
+
+**Integração futura**
+
+A comunicação entre a aplicação Web e o circuito IoT será documentada como uma evolução do projeto, podendo utilizar protocolos como MQTT ou HTTP.
+
+Nesta versão acadêmica, a aplicação Web e o circuito IoT funcionam de forma independente. Os dados apresentados na interface são simulados e não representam leituras transmitidas diretamente pelo ESP32.
 
 ## Estrutura do Repositório
 
@@ -99,15 +110,6 @@ HomeTech/
 │
 ├── frontend/
 │   └── hometech-frontend/
-│       ├── public/
-│       ├── src/
-│       ├── angular.json
-│       └── package.json
-│
-├── backend/
-│   └── hometech-backend/
-│       ├── src/
-│       └── pom.xml
 │
 ├── iot/
 │   ├── diagram.json
@@ -117,62 +119,27 @@ HomeTech/
 ├── documentacao/
 │   ├── requisitos.md
 │   ├── arquitetura.md
-│   ├── banco-de-dados.md
 │   └── apresentacao.md
 │
 └── README.md
 ```
 
-## Pré-requisitos
+## Como Executar
 
-Para executar o projeto, serão necessárias as seguintes ferramentas:
+### Aplicação Web
 
-- Node.js e npm.
-- Angular CLI.
-- Java Development Kit (JDK) 21.
-- Maven.
-- MySQL Server.
-- Visual Studio Code ou IntelliJ IDEA.
+**Pré-requisitos:**
+- Node.js instalado.
+- npm instalado.
+- Angular CLI 21.
 
-## Instalação e Execução
-
-### 1. Clonar o repositório
+Instale o Angular CLI:
 
 ```bash
-git clone URL_DO_REPOSITORIO
+npm install -g @angular/cli@21
 ```
 
-Entre na pasta:
-
-```bash
-cd HomeTech
-```
-
-### 2. Executar o Backend
-
-Acesse a pasta:
-
-```bash
-cd backend/hometech-backend
-```
-
-Configure as credenciais do MySQL no arquivo `application.properties`.
-
-Crie o banco de dados:
-
-```sql
-CREATE DATABASE db_hometech;
-```
-
-Execute a aplicação:
-
-```bash
-mvn spring-boot:run
-```
-
-### 3. Executar o Frontend
-
-Em outro terminal, acesse:
+Entre na pasta do frontend:
 
 ```bash
 cd frontend/hometech-frontend
@@ -184,60 +151,64 @@ Instale as dependências:
 npm install
 ```
 
-Execute:
+Execute a aplicação:
 
 ```bash
 ng serve
 ```
 
-Acesse:
+Acesse no navegador:
 
 ```text
 http://localhost:4200
 ```
 
-### 4. Executar o Circuito IoT
+### Circuito IoT
 
-1. Acesse o projeto no Wokwi.
-2. Abra o circuito disponibilizado na pasta `iot`.
-3. Inicie a simulação.
-4. Abra o Serial Monitor.
-5. Acompanhe as leituras dos sensores e os comandos executados pelos atuadores.
+1. Acesse o [Wokwi](https://wokwi.com/).
+2. Abra o projeto disponibilizado na pasta `iot`.
+3. Execute a simulação.
+4. Consulte o Serial Monitor para visualizar as leituras dos sensores e os estados dos atuadores.
 
-## Banco de Dados
+## Sensores e Atuadores
 
-O projeto utiliza MySQL para armazenar informações relacionadas a:
+O circuito IoT poderá utilizar os seguintes componentes:
 
-- Usuários.
-- Ambientes.
-- Dispositivos.
-- Sensores.
-- Leituras dos sensores.
-- Comandos.
-- Alertas.
-- Automações.
-- Histórico de eventos.
+| Componente | Função |
+|---|---|
+| ESP32 | Unidade central de processamento |
+| DHT22 | Temperatura e umidade |
+| LDR | Luminosidade |
+| PIR | Detecção de movimento |
+| MQ-2 | Detecção de fumaça e gases |
+| Reed Switch | Abertura de portas e janelas |
+| LEDs | Simulação de iluminação |
+| Servo Motor | Simulação de fechadura ou portão |
+| Buzzer | Alarme sonoro |
+| Relé | Simulação do acionamento de dispositivos |
 
-Banco de dados: `db_hometech`.
+## Escalabilidade e Evolução
 
-## Integração IoT
+A arquitetura foi organizada para permitir futuras melhorias, incluindo:
 
-O circuito utiliza ESP32 para simular o funcionamento de uma residência inteligente.
-
-Os dados dos sensores serão apresentados no Serial Monitor, enquanto os comandos dos atuadores serão demonstrados por mensagens de execução.
-
-A arquitetura prevê futura integração utilizando protocolos de comunicação como MQTT e HTTP.
+- Integração entre Angular e ESP32.
+- Implementação de uma API REST.
+- Comunicação via MQTT.
+- Banco de dados para armazenamento permanente.
+- Autenticação e gerenciamento de usuários.
+- Integração com dispositivos físicos.
+- Expansão para múltiplas residências.
 
 ## Equipe de Desenvolvimento
 
-Projeto desenvolvido em dupla como atividade acadêmica envolvendo desenvolvimento Web, programação Java, banco de dados e Internet das Coisas (IoT).
+Projeto acadêmico desenvolvido em dupla.
+
+**Repositório:** HomeTech
+
+**Área:** Desenvolvimento Web e Internet das Coisas (IoT).
 
 ## Status do Projeto
 
 Em desenvolvimento.
 
----
-
-**HomeTech Smart Living**
-
-*Uma residência mais inteligente, segura e conectada.*
+A versão atual contempla uma aplicação Web com dados simulados e um circuito IoT independente, ambos desenvolvidos para demonstrar os conceitos de automação residencial inteligente.
