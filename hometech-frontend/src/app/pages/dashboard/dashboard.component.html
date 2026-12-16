@@ -1,0 +1,89 @@
+<div class="page-heading">
+  <div><small>Visão geral</small><h1>Dashboard</h1></div>
+  <div class="live-pill"><span></span>Sistema em execução</div>
+</div>
+
+<div class="metric-grid">
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-icon temperature">°</span><small>Temperatura</small></div>
+    <strong>{{ home.telemetry().temperature | number:'1.1-1' }}<em>°C</em></strong>
+    <div class="metric-footer"><span class="trend warm">+0.6°</span><small>versus 1h</small></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-icon humidity">≋</span><small>Umidade</small></div>
+    <strong>{{ home.telemetry().humidity }}<em>%</em></strong>
+    <div class="metric-footer"><span class="trend">Ideal</span><small>Confortável</small></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-icon light">☀</span><small>Luz externa</small></div>
+    <strong>{{ home.telemetry().lux }}<em>lux</em></strong>
+    <div class="metric-footer"><span class="trend light-trend">Clara</span><small>Ambientação</small></div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top"><span class="metric-icon power">↯</span><small>Consumo</small></div>
+    <strong>{{ home.telemetry().powerWatts }}<em>W</em></strong>
+    <div class="metric-footer"><span class="trend">-8%</span><small>hoje</small></div>
+  </article>
+</div>
+
+<div class="dashboard-grid">
+  <section class="panel chart-panel">
+    <div class="panel-heading"><div><small>MONITORAMENTO</small><h2>Temperatura ambiente</h2></div><span class="range">Últimas 10h</span></div>
+    <div class="chart-area">
+      <div class="chart-y"><span>28°</span><span>26°</span><span>24°</span><span>22°</span></div>
+      <svg viewBox="0 0 220 100" preserveAspectRatio="none" aria-label="Gráfico de temperatura">
+        <defs><linearGradient id="tempFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4c8fff" stop-opacity=".28"/><stop offset="1" stop-color="#4c8fff" stop-opacity="0"/></linearGradient></defs>
+        <polygon [attr.points]="'0,100 ' + sparkPoints + ' 180,100'" fill="url(#tempFill)"/>
+        <polyline [attr.points]="sparkPoints" fill="none" stroke="#69a1ff" stroke-width="2"/>
+      </svg>
+      <div class="chart-x"><span>08h</span><span>10h</span><span>12h</span><span>14h</span><span>16h</span><span>18h</span></div>
+    </div>
+  </section>
+
+  <section class="panel status-panel">
+    <div class="panel-heading"><div><small>RESIDÊNCIA</small><h2>Status geral</h2></div></div>
+    <div class="status-ring">
+      <div class="ring"><strong>{{ activeLights }}</strong><small>ligados</small></div>
+      <div class="ring-legend"><span><i class="dot green"></i>{{ activeLights }} ligados</span><span><i class="dot gray"></i>{{ 5 - activeLights }} desligados</span></div>
+    </div>
+  </section>
+
+  <section class="panel environment-panel">
+    <div class="panel-heading"><div><small>AMBIENTES</small><h2>Resumo dos dispositivos</h2></div></div>
+    <div class="environment-list">
+      @for (room of [
+        {name:'Sala',icon:'⌂',active:2,total:4,link:'/iluminacao'},
+        {name:'Cozinha',icon:'♨',active:2,total:3,link:'/cozinha'},
+        {name:'Quarto',icon:'◫',active:1,total:3,link:'/cortinas'},
+        {name:'Banheiro',icon:'◉',active:1,total:3,link:'/banheiro'},
+        {name:'Garagem',icon:'▣',active:home.garagePresence()?1:0,total:2,link:'/ambientes'}
+      ]; track room.name) {
+        <a [routerLink]="room.link">
+          <span class="room-icon">{{ room.icon }}</span>
+          <strong>{{ room.name }}</strong>
+          <small>{{ room.active }} de {{ room.total }} ativos</small>
+          <span class="room-arrow">›</span>
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="panel events-panel">
+    <div class="panel-heading"><div><small>ATIVIDADE</small><h2>Eventos recentes</h2></div><a routerLink="/historico">Ver tudo</a></div>
+    <div class="event-list">
+      @for (event of history.events().slice(0, 5); track event.id) {
+        <div class="event-row">
+          <span [class]="'event-dot ' + event.type"></span>
+          <div><strong>{{ event.device }}</strong><small>{{ event.message }}</small></div>
+          <time>{{ event.time | date:'HH:mm' }}</time>
+        </div>
+      }
+      @if (history.events().length === 0) {
+        <div class="empty-events">
+          <span>✓</span>
+          <div><strong>Nenhum evento recente</strong><small>Os novos comandos aparecerão aqui.</small></div>
+        </div>
+      }
+    </div>
+  </section>
+</div>

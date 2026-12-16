@@ -1,0 +1,64 @@
+<div class="app-shell" [class.sidebar-open]="sidebarOpen()">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/dashboard" aria-label="HomeTech Dashboard">
+      <span class="brand-mark">H</span>
+      <span><strong>HomeTech</strong><small>SMART LIVING</small></span>
+    </a>
+
+    <nav class="nav-list" aria-label="Menu principal">
+      @for (item of navItems; track item.route) {
+        <a [routerLink]="item.route" routerLinkActive="active" (click)="sidebarOpen.set(false)">
+          <span class="nav-icon" [attr.data-icon]="item.icon"></span>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-profile">
+      <div class="avatar">PL</div>
+      <div><strong>Pedro Lucas</strong><small>Administrador</small></div>
+    </div>
+  </aside>
+
+  <button class="sidebar-backdrop" aria-label="Fechar menu" (click)="sidebarOpen.set(false)"></button>
+
+  <main class="main-area">
+    <header class="topbar">
+      <button class="menu-button" (click)="toggleSidebar()" aria-label="Abrir menu">☰</button>
+      <div class="residence">
+        <span class="residence-status"></span>
+        <div><small>Residência</small><strong>Casa Inteligente</strong></div>
+      </div>
+      <div class="topbar-actions">
+        <div class="clock">{{ home.now() | date:'HH:mm' }}</div>
+        <div class="connection" [class.offline]="home.connection() === 'offline'">
+          <span></span>{{ home.connection() === 'simulada' ? 'Conexão simulada' : 'Offline' }}
+        </div>
+        <div class="notification-wrap">
+          <button class="icon-button" (click)="toggleNotifications()" aria-label="Notificações">
+            <span class="bell">♢</span>
+            @if (notifications.unreadCount() > 0) {
+              <span class="badge">{{ notifications.unreadCount() }}</span>
+            }
+          </button>
+          @if (notificationsOpen()) {
+            <div class="notification-panel">
+              <div class="panel-heading"><strong>Notificações</strong><button (click)="notifications.markAllRead()">Marcar como lidas</button></div>
+              @for (item of notifications.notifications(); track item.id) {
+                <div class="notification-item" [class.read]="item.read">
+                  <span [class]="'tone-' + item.tone"></span>
+                  <div><strong>{{ item.title }}</strong><small>{{ item.detail }}</small></div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <div class="top-avatar">PL</div>
+      </div>
+    </header>
+
+    <section class="content-area">
+      <router-outlet></router-outlet>
+    </section>
+  </main>
+</div>

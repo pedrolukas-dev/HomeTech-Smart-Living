@@ -1,0 +1,164 @@
+<div class="page-heading">
+  <div><small>{{ titles[section].eyebrow }}</small><h1>{{ titles[section].title }}</h1></div>
+  @if (section !== 'historico') {
+    <div class="section-status"><span></span>Dados simulados</div>
+  }
+</div>
+
+@switch (section) {
+  @case ('ambientes') {
+    <div class="room-grid">
+      @for (room of [
+        {name:'Sala',icon:'⌂',temperature:26.3,lights:'Sala',devices:4,active:3},
+        {name:'Cozinha',icon:'♨',temperature:25.8,lights:'Cozinha',devices:3,active:2},
+        {name:'Quarto',icon:'◫',temperature:24.7,lights:'Quarto',devices:3,active:1},
+        {name:'Banheiro',icon:'◉',temperature:27.1,lights:'Banheiro',devices:3,active:2},
+        {name:'Garagem',icon:'▣',temperature:23.9,lights:'Garagem',devices:2,active:home.garagePresence()?1:0}
+      ]; track room.name) {
+        <article class="room-card">
+          <div class="room-card-head"><span class="room-icon">{{ room.icon }}</span><div><h2>{{ room.name }}</h2><small>{{ room.active }} dispositivos ativos</small></div><span class="room-temp">{{ room.temperature }}°</span></div>
+          <div class="room-progress"><span [style.width.%]="room.active / room.devices * 100"></span></div>
+          <div class="room-actions"><span>{{ room.active }} / {{ room.devices }}</span><span class="active-dot"></span></div>
+        </article>
+      }
+    </div>
+  }
+
+  @case ('iluminacao') {
+    <div class="device-grid lights-grid">
+      @for (light of home.lights(); track light.id) {
+        <article class="device-card" [class.on]="light.on">
+          <div class="device-card-head">
+            <span class="device-icon">☼</span>
+            <div><small>{{ light.room }}</small><h2>{{ light.name }}</h2></div>
+            <button class="toggle" [class.enabled]="light.on" (click)="home.setLight(light.id, !light.on)" aria-label="Ligar ou desligar"><span></span></button>
+          </div>
+          <div class="intensity-row"><span>Intensidade</span><strong>{{ light.intensity }}%</strong></div>
+          <input class="range" type="range" min="0" max="100" [value]="light.intensity"
+            (input)="home.setLight(light.id, onInputNumber($event) > 0, onInputNumber($event))" />
+          <div class="device-state"><span [class.active]="light.on"></span>{{ light.on ? 'Ligado' : 'Desligado' }}</div>
+        </article>
+      }
+    </div>
+  }
+
+  @case ('climatizacao') {
+    <div class="climate-layout">
+      <article class="control-card climate-main">
+        <div class="control-heading"><div><small>AR-CONDICIONADO</small><h2>Ambiente principal</h2></div><button class="toggle" [class.enabled]="home.ac().on" (click)="home.setAc({on:!home.ac().on})"><span></span></button></div>
+        <div class="thermo-dial" [class.off]="!home.ac().on"><span>Temperatura</span><strong>{{ home.ac().setpoint }}°</strong><small>Configurada</small></div>
+        <div class="stepper"><button (click)="home.setAc({setpoint:home.ac().setpoint-1 < 16 ? 16 : home.ac().setpoint-1})">−</button><span>{{ home.ac().ambient | number:'1.1-1' }}° ambiente</span><button (click)="home.setAc({setpoint:home.ac().setpoint+1 > 30 ? 30 : home.ac().setpoint+1})">+</button></div>
+      </article>
+      <article class="control-card">
+        <small class="label">MODO DE OPERAÇÃO</small>
+        <div class="segmented">
+          @for (mode of ['auto','resfriar','ventilar']; track mode) {
+            <button [class.selected]="home.ac().mode===mode" (click)="home.setAc({mode})">{{ mode }}</button>
+          }
+        </div>
+        <small class="label ventilation-label">VENTILAÇÃO</small>
+        <div class="segmented">
+          @for (speed of ['auto','baixa','media','alta']; track speed) {
+            <button [class.selected]="home.ac().ventilation===speed" (click)="home.setAc({ventilation:speed})">{{ speed }}</button>
+          }
+        </div>
+      </article>
+    </div>
+  }
+
+  @case ('cozinha') {
+    <div class="appliance-layout">
+      <article class="control-card oven-card">
+        <div class="control-heading"><div><small>FORNO</small><h2>Controle térmico</h2></div><button class="toggle" [class.enabled]="home.oven().on" (click)="home.setOven({on:!home.oven().on})"><span></span></button></div>
+        <div class="oven-readout"><span class="oven-heat" [class.heating]="home.oven().on">♨</span><div><strong>{{ home.oven().temperature | number:'1.0-0' }}°C</strong><small>{{ home.oven().on ? (home.oven().preheated?'Pré-aquecido':'Aquecendo') : 'Forno desligado' }}</small></div></div>
+        <div class="intensity-row"><span>Temperatura alvo</span><strong>{{ home.oven().target }}°C</strong></div>
+        <input class="range" type="range" min="50" max="280" [value]="home.oven().target" (input)="home.setOven({target:onInputNumber($event)})" />
+      </article>
+      <article class="control-card timer-card">
+        <small class="label">TIMER</small>
+        <div class="timer-value"><strong>{{ home.oven().remaining > 0 ? (home.oven().remaining / 60 | number:'1.0-0') : home.oven().timer }}</strong><span>min</span></div>
+        <div class="quick-times">
+          @for (minutes of [10,20,30,45]; track minutes) { <button (click)="home.setOven({timer:minutes})">{{ minutes }}m</button> }
+        </div>
+        <button class="secondary-button" (click)="home.setOven({timer:0})">Cancelar timer</button>
+      </article>
+    </div>
+  }
+
+  @case ('banheiro') {
+    <div class="bath-layout">
+      <article class="control-card">
+        <div class="control-heading"><div><small>CHUVEIRO</small><h2>Água aquecida</h2></div><button class="toggle" [class.enabled]="home.shower().on" (click)="home.setShower({on:!home.shower().on})"><span></span></button></div>
+        <div class="bath-readout"><strong>{{ home.shower().temperature | number:'1.1-1' }}°C</strong><small>Temperatura atual</small></div>
+        <div class="intensity-row"><span>Temperatura desejada</span><strong>{{ home.shower().target }}°C</strong></div>
+        <input class="range" type="range" min="25" max="45" [value]="home.shower().target" (input)="home.setShower({target:onInputNumber($event)})" />
+      </article>
+      <article class="control-card">
+        <div class="control-heading"><div><small>BANHEIRA</small><h2>Enchimento</h2></div><span [class]="'state-pill ' + (home.bathtub().filling?'open':'closed')">{{ home.bathtub().filling?'Válvula aberta':'Válvula fechada' }}</span></div>
+        <div class="level-ring"><div [style.height.%]="home.bathtub().level"><span>{{ home.bathtub().level | number:'1.0-0' }}%</span></div></div>
+        <div class="bath-actions"><button (click)="home.setBathtub({filling:true})">Encher</button><button (click)="home.setBathtub({filling:false})">Interromper</button><button class="danger" (click)="home.drainBathtub()">Esvaziar</button></div>
+        <div class="intensity-row"><span>Temperatura da banheira</span><strong>{{ home.bathtub().target }}°C</strong></div>
+        <input class="range" type="range" min="25" max="42" [value]="home.bathtub().target" (input)="home.setBathtub({target:onInputNumber($event)})" />
+      </article>
+    </div>
+  }
+
+  @case ('cortinas') {
+    <div class="curtain-grid">
+      @for (curtain of home.curtains(); track curtain.id) {
+        <article class="control-card curtain-card">
+          <div class="control-heading"><div><small>SERVO MOTOR</small><h2>Cortina {{ curtain.name }}</h2></div><span class="position-badge">{{ curtain.position }}%</span></div>
+          <div class="curtain-window"><div class="curtain-panel left" [style.width.%]="100-curtain.position/2"></div><div class="curtain-panel right" [style.width.%]="100-curtain.position/2"></div><span>◉</span></div>
+          <div class="curtain-actions"><button (click)="home.setCurtain(curtain.id,100)">Abrir</button><button (click)="home.setCurtain(curtain.id,50)">Pausar</button><button (click)="home.setCurtain(curtain.id,0)">Fechar</button></div>
+          <input class="range" type="range" min="0" max="100" [value]="curtain.position" (input)="home.setCurtain(curtain.id,onInputNumber($event))" />
+          <div class="schedule-row"><label>Abrir às <input type="time" [(ngModel)]="curtain.openTime" (change)="onScheduleChange()" /></label><label>Fechar às <input type="time" [(ngModel)]="curtain.closeTime" (change)="onScheduleChange()" /></label></div>
+        </article>
+      }
+    </div>
+  }
+
+  @case ('automacoes') {
+    <div class="automation-grid">
+      @for (automation of home.automations(); track automation.id) {
+        <article class="automation-card" [class.enabled]="automation.enabled">
+          <span class="automation-icon">{{ automation.icon==='presence'?'◉':automation.icon==='thermo'?'°':automation.icon==='curtain'?'≋':automation.icon==='oven'?'♨':'◒' }}</span>
+          <div><h2>{{ automation.name }}</h2><p>{{ automation.description }}</p><small [class.frontend]="automation.frontendOnly">{{ automation.frontendOnly?'Funciona somente no frontend':'Compatível com o firmware' }}</small></div>
+          <button class="toggle" [class.enabled]="automation.enabled" (click)="home.toggleAutomation(automation.id)"><span></span></button>
+        </article>
+      }
+    </div>
+  }
+
+  @case ('historico') {
+    <div class="history-toolbar">
+      <label>Ambiente<select [(ngModel)]="roomFilter"><option value="">Todos</option><option>Sala</option><option>Cozinha</option><option>Quarto</option><option>Banheiro</option><option>Garagem</option><option>Casa</option></select></label>
+      <label>Dispositivo<input [(ngModel)]="deviceFilter" placeholder="Ex.: Forno" /></label>
+      <label>Período<select [(ngModel)]="periodFilter"><option value="all">Todo o período</option><option value="hour">Última hora</option><option value="day">Último dia</option></select></label>
+    </div>
+    <article class="history-table">
+      <div class="history-header"><span>Data e hora</span><span>Ambiente</span><span>Dispositivo</span><span>Evento</span></div>
+      @for (event of filteredEvents; track event.id) {
+        <div class="history-row"><time>{{ event.time | date:'dd/MM/yyyy HH:mm' }}</time><span>{{ event.room }}</span><strong>{{ event.device }}</strong><span>{{ event.message }}</span></div>
+      }
+      @if (filteredEvents.length===0) {
+        <div class="history-empty"><strong>Nenhum evento encontrado</strong><small>Altere os filtros ou execute um comando.</small></div>
+      }
+    </article>
+  }
+
+  @case ('configuracoes') {
+    <div class="settings-grid">
+      <article class="control-card">
+        <small class="label">INFORMAÇÕES DA RESIDÊNCIA</small>
+        <label class="setting-field">Nome da residência<input value="Casa Inteligente" /></label>
+        <label class="setting-field">Responsável<input value="Pedro Lucas" /></label>
+        <button class="primary-button" (click)="home.detectGaragePresence(home.garagePresence())">Salvar configurações</button>
+      </article>
+      <article class="control-card">
+        <small class="label">SIMULAÇÃO DO CIRCUITO</small>
+        <div class="simulation-row"><div><strong>Presença na garagem</strong><small>Simular evento do sensor PIR</small></div><button class="toggle" [class.enabled]="home.garagePresence()" (click)="home.detectGaragePresence(!home.garagePresence())"><span></span></button></div>
+        <div class="simulation-row"><div><strong>Conexão da interface</strong><small>Estado do canal de demonstração</small></div><span class="state-pill open">{{ home.connection() }}</span></div>
+      </article>
+    </div>
+  }
+}
